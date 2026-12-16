@@ -1,0 +1,70 @@
+_target_: lefi.models.jepa.JEPA
+
+encoder:
+  _target_: timm.create_model
+  model_name: vit_tiny_patch16_224
+  patch_size: 14
+  img_size: ${img_size}
+  pretrained: false
+  qk_norm: true
+  reg_tokens: 4
+  dynamic_img_size: true
+
+context:
+  _target_: lefi.models.latent_heads.Context
+  num_frames: ${history_size}
+  input_dim: ${embed_dim}
+  hidden_dim: ${embed_dim}
+  output_dim: ${embed_dim}
+  depth: 6
+  heads: 16
+  mlp_dim: 2048
+  dim_head: 64
+  dropout: 0.1
+  emb_dropout: 0.0
+
+post_head:
+  _target_: lefi.models.latent_heads.PosteriorHead
+  embed_dim: ${embed_dim}
+  h_dim: ${embed_dim}
+  hidden_dim: 2048
+  num_classes: ${num_classes}
+  num_categories: ${num_categories}
+
+prior_head:
+  _target_: lefi.models.latent_heads.PriorHead
+  h_dim: ${embed_dim}
+  hidden_dim: 2048
+  num_classes: ${num_classes}
+  num_categories: ${num_categories}
+
+embedding_predictor:
+  _target_: lefi.models.latent_heads.EmbeddingPredictor
+  h_dim: ${embed_dim}
+  hidden_dim: 2048
+  num_classes: ${num_classes}
+  num_categories: ${num_categories}
+  embed_dim: ${embed_dim}
+
+action_encoder:
+  _target_: lefi.models.latent_heads.Embedder
+  input_dim: ???
+  emb_dim: ${embed_dim}
+
+projector:
+  _target_: lefi.models.latent_heads.MLP
+  input_dim: ${embed_dim}
+  output_dim: ${embed_dim}
+  hidden_dim: 2048
+  norm_fn:
+    _target_: torch.nn.LayerNorm
+    _partial_: true
+
+pred_proj:
+  _target_: lefi.models.latent_heads.MLP
+  input_dim: ${embed_dim}
+  output_dim: ${embed_dim}
+  hidden_dim: 2048
+  norm_fn:
+    _target_: torch.nn.LayerNorm
+    _partial_: true

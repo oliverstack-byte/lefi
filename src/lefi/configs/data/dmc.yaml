@@ -1,0 +1,25 @@
+dataset:
+  num_steps: ${add:${num_preds},${history_size}}
+  frameskip: 5
+  name: reacher.lance
+  keys_to_load:
+    - pixels
+    - action
+    - observation
+  keys_to_cache:
+    - action
+    - observation
+
+mrl:
+  enable: true
+  dims: [24, 48, 96, 192]
+  weights: [1.0, 1.0, 1.0, 1.0]
+
+loss:
+  wm:
+    enable_z_only: true
+    beta_dyn: 0.5
+    beta_rep: 0.01
+    beta_z_only: 0.2
+  sigreg:
+    weight: 0.09
